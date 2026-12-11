@@ -724,10 +724,10 @@ Solve {
     widgets: ["pccheck"],
     principle: [
       { h: "步驟 0：確認運作電腦", b: "先決定這台電腦的條件，再選軟體：作業系統、記憶體（建議 16 GB 以上）、Docker 可配記憶體、磁碟（建議 20 GB 以上）、有沒有 GPU、能否 24 小時開機、校內網路與防火牆、誰能登入。條件不同，後面的安裝指令也不同，所以下面的指令欄先留空。" },
-      { h: "15 個物件", b: "Instrument（儀器）、ProbeTip（探針針尖）、Sample（樣品）、Device（元件）、Batch（批次）、Recipe／ProcessStep（配方與製程步驟）、ProcessRun（一次製程執行）、Measurement（一次量測）、ExtractedParam（萃取出的參數）、TCADRun（一次模擬）、Person（人員，代號）、Booking（預約）、MaintenanceLog（維護日誌）、EnvLog（溫濕度紀錄）、Consumable（耗材）。" },
-      { h: "關係舉例", b: "Measurement 使用 ProbeTip；ProbeTip 安裝在 Instrument 上；Device 屬於 Batch；Batch 由 ProcessRun 產生，ProcessRun 依 Recipe 執行；Measurement 產生 ExtractedParam；TCADRun 校正自 Measurement；Booking 預約 Instrument；MaintenanceLog 記錄對 Instrument 或 ProbeTip 的維護；EnvLog 記錄儀器所在環境；Consumable 用於 ProcessStep。" },
+      { h: "15 個物件", b: "Instrument（儀器）、ProbeTip（探針針尖）、Sample（樣品）、Device（元件）、Batch（批次）、Recipe（配方與製程步驟，合成一個物件）、ProcessRun（一次製程執行）、Measurement（一次量測）、ExtractedParam（萃取出的參數）、TCADRun（一次模擬）、Person（人員，代號）、Booking（預約）、MaintenanceLog（維護日誌）、EnvLog（溫濕度紀錄）、Consumable（耗材）。" },
+      { h: "18 條關係", b: "每條關係都有動詞、有方向：① Measurement 使用 ProbeTip；② ProbeTip 安裝在 Instrument；③ Device 屬於 Batch；④ ProcessRun 產生 Batch；⑤ ProcessRun 依據 Recipe；⑥ Measurement 產生 ExtractedParam；⑦ TCADRun 校正自 Measurement；⑧ Booking 預約 Instrument；⑨ MaintenanceLog 維護 Instrument；⑩ MaintenanceLog 維護 ProbeTip；⑪ EnvLog 記錄 Instrument 所在環境；⑫ Consumable 用於 Recipe；⑬ Measurement 量測 Device；⑭ Booking 提出者是 Person；⑮ Device 取自 Sample；⑯ Person 操作 ProcessRun；⑰ TCADRun 模擬 Device；⑱ Person 管理 Instrument。前 12 條是骨架，後 6 條讓 15 個物件連成一張圖，才有路可以追查。" },
       { h: "架構（由資料往上）", b: "資料來源（量測檔、紀錄表、SOP／手冊 PDF、溫濕度、預約表）→ Postgres＋pgvector（表格與向量）→ Neo4j（物件與關係）→ GraphRAG 與 Ollama（本機語言模型）→ MCP Agent（只能呼叫被允許的工具）→ 人工核准 → 稽核紀錄。" },
-      { h: "為什麼需要圖", b: "「這批為什麼漂移」要沿著 Batch → Device → Measurement → ProbeTip → MaintenanceLog 走好幾步。表格要連續 join 很多次，圖資料庫天生就是做這件事。" }
+      { h: "為什麼需要圖", b: "「這批為什麼漂移」要沿著 Batch → Device → Measurement → ProbeTip → MaintenanceLog 走好幾步。用表格要連續 JOIN 4 次（SQL 約 8 行），在圖上就是沿著箭頭走 4 步，兩邊答案一樣。差別在問題的形狀與寫法長短，不在速度：資料少時兩邊都是瞬間完成。表格與圖互補，Neo4j 也不是非用不可。" }
     ],
     commands: [
       "# 依運作電腦確定後補上：安裝容器環境（依作業系統而定）",
